@@ -10,7 +10,7 @@
 <main>
   <p class="eyebrow">Felipe Jogos Games</p>
   <h1>Política de Privacidade — TCG Scanner BR</h1>
-  <p class="muted">Última atualização: 28 de outubro de 2026</p>
+  <p class="muted">Última atualização: 5 de dezembro de 2026</p>
 
   <p>O <strong>TCG Scanner BR</strong> (antes chamado Mana Scanner BR) é um aplicativo para Android que identifica cartas de Magic: The Gathering,
   Pokémon TCG e Yu-Gi-Oh! pela câmera, por uma foto da galeria ou pelo nome digitado, e abre a página da carta nas
@@ -18,10 +18,17 @@
 
   <h2>1. Câmera e fotos</h2>
   <ul>
-    <li>A câmera é usada apenas para ler o texto da carta (nome, edição e número).</li>
-    <li>A leitura é feita <strong>no próprio aparelho</strong>, pelo reconhecimento de texto do Google ML Kit.
+    <li>A câmera é usada apenas para identificar a carta, pela imagem dela e pelo texto (nome, edição e número).</li>
+    <li>A leitura é feita <strong>no próprio aparelho</strong>, por um reconhecimento de imagem do próprio app e pelo
+      reconhecimento de texto do Google ML Kit.
       As fotos tiradas para isso ficam temporariamente no aparelho e são <strong>apagadas logo em seguida</strong>.</li>
     <li>Fotos escolhidas na galeria também são lidas apenas no aparelho. <strong>Nenhuma imagem é enviada</strong> a servidores.</li>
+    <li>Para reconhecer a carta pela imagem, o app baixa os <strong>arquivos do leitor</strong> (o modelo e os dados das
+      cartas de cada jogo) do <a href="https://github.com">GitHub</a>. O app pede a sua confirmação antes do primeiro
+      download de cada jogo e depois busca as atualizações sozinho. O GitHub recebe o endereço IP da conexão, como em
+      qualquer download; nenhuma foto nem dado seu é enviado.</li>
+    <li>Quando você aponta a carta certa numa lista, o app pode guardar <strong>só no aparelho</strong> uma representação
+      numérica daquela leitura (não a foto) para acertar da próxima vez. Dá para apagar nas configurações do app.</li>
   </ul>
 
   <h2>2. Consulta das cartas</h2>
@@ -54,6 +61,8 @@
   <ul>
     <li>os <strong>fichários</strong> que você criar (nome do fichário, cartas, edição, condição, quantidade, o preço
       que você digitou e o histórico dos preços salvos em cada fichário);</li>
+    <li>os <strong>decks</strong> que você montar, as <strong>coleções marcadas</strong> (as cartas que você marcou como suas)
+      e as <strong>vendas</strong> registradas;</li>
     <li>preferências do app (jogo selecionado, idioma, moeda, modo diagnóstico), se há assinatura PRO ativa e a contagem
       do dia dos limites do plano grátis.</li>
   </ul>
@@ -61,16 +70,18 @@
   <strong>Exportar</strong> num fichário, o arquivo ou texto é gerado no aparelho e só vai para onde você escolher (uma
   pasta do aparelho ou o app com que você compartilhar).</p>
 
-  <h2>6. Conta opcional e cópia dos fichários na nuvem</h2>
+  <h2>6. Conta opcional e cópia dos seus dados na nuvem</h2>
   <p>O app funciona sem conta. Se você quiser, pode <strong>entrar com a sua conta Google</strong> na aba Conta para
-  guardar uma cópia dos fichários na nuvem e recuperá-los em outro aparelho ou ao reinstalar o app.</p>
+  guardar uma cópia dos fichários, decks, coleções marcadas e vendas na nuvem e recuperá-los em outro aparelho ou ao
+  reinstalar o app.</p>
   <ul>
-    <li><strong>Dados guardados:</strong> o e-mail e o identificador da conta Google, e os seus fichários (nome, jogo,
-      cartas, edição, condição, quantidade, preço digitado e o histórico dos preços salvos), com a data da última
-      alteração.</li>
+    <li><strong>Dados guardados:</strong> o e-mail e o identificador da conta Google; os seus fichários (nome, jogo,
+      cartas, edição, condição, quantidade, preço digitado e o histórico dos preços salvos); os seus decks (nome, jogo,
+      formato e cartas); as coleções marcadas (jogo, coleção e cartas marcadas); e as vendas registradas (carta, valor,
+      taxa ou frete e, se você preencher, o nome de quem comprou e uma observação), com a data da última alteração.</li>
     <li><strong>Onde:</strong> no <strong>Google Firebase</strong> (Firebase Authentication e Cloud Firestore), em
-      servidores no Brasil (São Paulo). A transmissão é criptografada e cada conta só tem acesso aos próprios fichários.</li>
-    <li><strong>Para que:</strong> apenas para guardar e sincronizar os fichários. Esses dados não são usados para
+      servidores no Brasil (São Paulo). A transmissão é criptografada e cada conta só tem acesso aos próprios dados.</li>
+    <li><strong>Para que:</strong> apenas para guardar e sincronizar esses dados. Esses dados não são usados para
       anúncios, não são compartilhados com outros usuários nem vendidos.</li>
     <li><strong>Exclusão:</strong> na aba Conta, <strong>Excluir conta</strong> apaga a conta e tudo o que está na nuvem
       na hora. Também é possível pedir a exclusão por e-mail; veja
@@ -103,6 +114,7 @@
 
   <h2>8. Compartilhamento e venda de dados</h2>
   <p>O desenvolvedor não vende dados. Os únicos compartilhamentos são os descritos acima (consulta de cartas, Ligas,
+  download dos arquivos do leitor no GitHub,
   Google AdMob, os relatórios de erro e as mensagens de feedback no Sentry e, para quem usa a conta opcional, o Google
   Firebase).</p>
 
