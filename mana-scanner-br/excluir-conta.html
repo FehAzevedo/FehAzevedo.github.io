@@ -22,9 +22,9 @@
 <main>
   <p class="eyebrow">Felipe Jogos Games</p>
   <h1>Excluir conta — TCG Scanner BR</h1>
-  <p class="muted">Última atualização: 22 de outubro de 2026</p>
+  <p class="muted">Última atualização: 5 de dezembro de 2026</p>
 
-  <p>A conta do <strong>TCG Scanner BR</strong> é opcional e serve apenas para guardar os seus fichários na nuvem.
+  <p>A conta do <strong>TCG Scanner BR</strong> é opcional e serve apenas para guardar os seus fichários, decks, coleções marcadas e vendas na nuvem.
   Você pode excluí-la a qualquer momento: aqui mesmo, pelo app ou por e-mail.</p>
 
   <h2>Excluir por esta página</h2>
@@ -36,7 +36,8 @@
     </div>
     <div id="signedIn" hidden>
       <p>Conectado como <strong id="email"></strong>.</p>
-      <p>Excluir a conta apaga todos os fichários guardados na nuvem. Isso não pode ser desfeito.</p>
+      <p>Excluir a conta apaga tudo o que está guardado na nuvem: fichários (e os compartilhados por código), decks, coleções
+      marcadas e vendas. Isso não pode ser desfeito.</p>
       <label><input type="checkbox" id="confirm"> Entendi e quero excluir a minha conta</label>
       <p></p>
       <button class="danger" id="delete" disabled>Excluir conta</button>
@@ -93,7 +94,7 @@
     setPersistence,
   } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
   import {
-    getFirestore, collection, getDocs, writeBatch,
+    getFirestore, collection, doc, deleteDoc, getDocs, writeBatch,
   } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 
   // As mesmas configurações públicas do app (src/lib/firebaseConfig.ts).
@@ -176,17 +177,26 @@
     $('signOut').disabled = true;
     status('Excluindo…');
     try {
-      // Mesma ordem do app: primeiro os fichários (as regras exigem estar logado), depois a conta.
-      const snap = await getDocs(collection(db, 'users', user.uid, 'binders'));
-      // Um lote do Firestore aceita até 500 operações.
-      for (let i = 0; i < snap.docs.length; i += 450) {
-        const batch = writeBatch(db);
-        for (const d of snap.docs.slice(i, i + 450)) batch.delete(d.ref);
-        await batch.commit();
+      // Mesma ordem do app: primeiro os dados (as regras exigem estar logado), depois a conta.
+      for (const name of ['binders', 'decks', 'sales', 'collections']) {
+        const snap = await getDocs(collection(db, 'users', user.uid, name));
+        // As cópias compartilhadas dos fichários. As regras negam apagar a que já não existe: só esse erro passa.
+        for (const d of snap.docs) {
+          const code = d.data().shareCode;
+          if (name === 'binders' && code) {
+            await deleteDoc(doc(db, 'shared', code)).catch((e) => { if (e.code !== 'permission-denied') throw e; });
+          }
+        }
+        // Um lote do Firestore aceita até 500 operações.
+        for (let i = 0; i < snap.docs.length; i += 450) {
+          const batch = writeBatch(db);
+          for (const d of snap.docs.slice(i, i + 450)) batch.delete(d.ref);
+          await batch.commit();
+        }
       }
       await deleteUser(user);
       render(null);
-      status('Conta excluída. Todos os fichários da nuvem foram apagados.', 'ok');
+      status('Conta excluída. Tudo o que estava na nuvem foi apagado.', 'ok');
     } catch (e) {
       status(message(e), 'err');
       $('delete').disabled = !$('confirm').checked;
