@@ -24,36 +24,30 @@ const decode = (s) =>
     .replace(/&quot;/g, '"')
     .replace(/&eacute;/g, 'é');
 
-// Texto da página entre "Ban List" e o aviso final, uma entrada por data "Effective ...".
+// Texto da página entre "Ban List" e o aviso final: o nome da carta numa linha e, na seguinte, o detalhe entre parênteses.
 const html = await (await get(PAGE)).text();
 const text = decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n'))
   .replace(/[ \t]+/g, ' ')
   .replace(/\s*\n\s*/g, '\n');
 const start = text.lastIndexOf('\nBan List\n');
-const end = text.indexOf('Click on the effective date');
+const end = text.indexOf('Click on the card name');
 if (start < 0 || end < 0) fail('não achei a lista na página (o HTML mudou?)');
-const chunks = text
-  .slice(start + 10, end)
-  .split(/Effective\s+[A-Z][a-z]{2}\.?\s+\d{1,2},\s+\d{4}/)
-  .map((c) => c.replace(/\s+/g, ' ').trim())
-  .filter(Boolean);
-
-const entries = chunks.map((raw) => {
-  const c = raw.replace(/[’‘]/g, "'");
-  const m = c.match(/^(.*?)\s*\((.*)\)\s*$/);
-  return m ? { name: m[1].trim(), detail: m[2].trim() } : { name: c, detail: '' };
-});
+const entries = [];
+for (const line of text.slice(start + 10, end).split('\n').map((l) => l.trim().replace(/[’‘]/g, "'")).filter(Boolean)) {
+  if (line.startsWith('(') && entries.length) entries.at(-1).detail = line.replace(/^\(|\)$/g, '').trim();
+  else entries.push({ name: line, detail: '' });
+}
 if (entries.length < 5) fail(`só ${entries.length} entradas lidas`);
 
 const norm = (s) => s.toLowerCase().replace(/^(xy|sm|swsh|sv|bw)\s*[:-]\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const api = async (path) => (await get(`https://api.tcgdex.net/v2/en${path}`)).json();
 
 async function idsOf(name, detail) {
-  if (!detail || /all other versions/i.test(detail)) return undefined;
+  if (!detail || /all (other versions|previous prints)/i.test(detail)) return undefined;
   const cards = await api(`/cards?name=${encodeURIComponent(`eq:${name}`)}`);
   const ids = new Set();
   let lastSet = '';
-  for (const token of detail.split(/,|\band\b|&/).map((t) => t.trim()).filter(Boolean)) {
+  for (const token of detail.split(/[,;]|\band\b|&/).map((t) => t.trim()).filter(Boolean)) {
     // Só o nome da edição (o número vem no item seguinte): vale para os próximos.
     if (!/\d/.test(token)) {
       lastSet = norm(token);
